@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Number Recall Grid</title>
+
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #111;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .container {
+    text-align: center;
+  }
+
+  #status {
+    margin: 15px 0;
+    font-size: 14px;
+    opacity: 0.85;
+  }
+
+  .levels button {
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+    padding: 8px 14px;
+    margin: 0 5px;
+    cursor: pointer;
+  }
+
+  .levels button:hover {
+    background: #333;
+  }
+
+  .grid {
+    display: grid;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .tile {
+    width: 70px;
+    height: 70px;
+    background: #222;
+    border: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .hidden {
+    color: transparent;
+  }
+
+  .correct {
+    background: #1f6f43;
+  }
+
+  .wrong {
+    background: #7a1f1f;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Number Recall</h1>
+
+  <div class="levels">
+    <button id="easy">Easy</button>
+    <button id="medium">Medium</button>
+    <button id="hard">Hard</button>
+  </div>
+
+  <div id="status">Select a level to begin</div>
+  <div id="grid" class="grid"></div>
+</div>
+
+<script>
+  const grid = document.getElementById("grid");
+  const status = document.getElementById("status");
+
+  let expected = 1;
+  let totalTiles = 0;
+  let clickable = false;
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  function startGame(rows, cols) {
+    grid.innerHTML = "";
+    grid.style.gridTemplateColumns = `repeat(${cols}, 70px)`;
+
+    totalTiles = rows * cols;
+    expected = 1;
+    clickable = false;
+
+    const numbers = [];
+    for (let i = 1; i <= totalTiles; i++) {
+      numbers.push(i);
+    }
+
+    shuffle(numbers);
+    status.textContent = "Memorize the numbers...";
+
+    numbers.forEach(num => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.textContent = num;
+
+      tile.addEventListener("click", () => handleClick(tile, num));
+      grid.appendChild(tile);
+    });
+
+    setTimeout(() => {
+      document.querySelectorAll(".tile").forEach(t => t.classList.add("hidden"));
+      clickable = true;
+      status.textContent = "Select numbers in order";
+    }, 5000);
+  }
+
+  function handleClick(tile, num) {
+    if (!clickable) return;
+
+    if (num === expected) {
+      tile.classList.remove("hidden");
+      tile.classList.add("correct");
+      expected++;
+
+      if (expected > totalTiles) {
+        status.textContent = "Completed! Select a level to restart.";
+        clickable = false;
+      }
+    } else {
+      tile.classList.add("wrong");
+      clickable = false;
+      status.textContent = "Incorrect. Resetting...";
+
+      setTimeout(() => {
+        grid.innerHTML = "";
+        status.textContent = "Select a level to begin";
+      }, 1500);
+    }
+  }
+
+  // Level buttons (THIS was the real fix)
+  document.getElementById("easy").addEventListener("click", () => startGame(3, 3));
+  document.getElementById("medium").addEventListener("click", () => startGame(3, 4));
+  document.getElementById("hard").addEventListener("click", () => startGame(4, 4));
+</script>
+
+</body>
+</html>
